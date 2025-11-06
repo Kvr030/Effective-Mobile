@@ -7,47 +7,45 @@ class MainPage:
         self.page = page
         self.base_url = "https://effective-mobile.ru"
 
-        # Локаторы для навигационного меню
-        self.navigation_menu = "nav"
+        # Локаторы навигации
+        self.logo = page.locator('//*[@data-elem-id="1680606406475"]')
+        self.about_us_nav = page.locator('//*[@data-elem-id="1680606406481"]')
+        self.services_nav = page.locator('//*[@data-elem-id="1680606406485"]')
+        self.projects_nav = page.locator('//*[@data-elem-id="1680606406489"]')
+        self.reviews_nav = page.locator('//*[@data-elem-id="1706704571141"]')
+        self.contacts_nav = page.locator('//*[@data-elem-id="1680606406492"]')
+
+        # Локаторы контента
+        self.about_us_title = page.locator('//*[@data-elem-id="1680508197707"]')
+        self.services_title = page.locator('//*[@data-elem-id="1680510339488"]')
+        self.contacts_block = page.locator('//*[@data-elem-id="1680516225306"]')
+        self.projects_slider = page.locator('//*[@id="carousel_572838727"]')
+        self.reviews_slider = page.locator('//*[@id="carousel_699930013"]')
 
     @allure.step("Открыть главную страницу")
     def open(self):
         self.page.goto(self.base_url)
-        self.wait_for_page_loaded()
         return self
 
-    @allure.step("Дождаться загрузки страницы")
-    def wait_for_page_loaded(self):
-        """Умное ожидание загрузки страницы"""
-        expect(self.page.locator("body")).to_be_attached()
+    @allure.step("Вернуться на главную страницу")
+    def return_to_main(self):
+        self.page.goto(self.base_url)
+        return self
 
-    @allure.step("Найти и кликнуть на ссылку '{link_text}'")
-    def click_navigation_link(self, link_text: str):
-        """Кликает на ссылку в навигации с умным ожиданием"""
-        # Ищем ссылку по тексту
-        link_locator = self.page.get_by_role("link", name=link_text).first
+    @allure.step("Кликнуть на навигационный элемент")
+    def click_navigation_element(self, element):
+        expect(element).to_be_visible()
+        element.click()
+        return self
 
-        with allure.step(f"Проверяем что ссылка '{link_text}' доступна"):
-            expect(link_locator).to_be_visible()
-            expect(link_locator).to_be_enabled()
+    @allure.step("Проверить контент элемента")
+    def verify_content_element(self, element, expected_text: str = None, element_name: str = ""):
+        expect(element).to_be_visible()
+        if expected_text:
+            expect(element).to_have_text(expected_text)
+        return self
 
-        with allure.step(f"Кликаем на ссылку '{link_text}'"):
-            link_locator.click()
-
-        # Ждем навигации
-        self.page.wait_for_url("**/*")
-
-        return self.page.url
-
-    @allure.step("Проверить что URL содержит текст '{expected_text}'")
-    def url_should_contain(self, expected_text: str):
-        """Проверяет что текущий URL содержит ожидаемый текст"""
-        expect(self.page).to_have_url(f"**/*{expected_text}*")
-
-    @allure.step("Сделать скриншот")
-    def take_screenshot(self, name="screenshot"):
-        allure.attach(
-            self.page.screenshot(),
-            name=name,
-            attachment_type=allure.attachment_type.PNG
-        )
+    @allure.step("Проверить URL заканчивается на '{suffix}'")
+    def url_should_end_with(self, suffix: str):
+        expect(self.page).to_have_url(self.base_url + suffix)
+        return self

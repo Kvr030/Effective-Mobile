@@ -1,0 +1,15 @@
+# Virtual Environment
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Testing
+.pytest_cache/
+allure-results/
+
+# IDE
+.vscode/
+.idea/
