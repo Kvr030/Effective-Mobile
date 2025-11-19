@@ -1,78 +1,58 @@
-# Effective Mobile UI Automation Tests
+# Sauce Demo Automation Tests
 
-Автоматизация тестирования главной страницы [effective-mobile.ru](https://effective-mobile.ru)
+Automated tests for https://www.saucedemo.com using Python + Playwright + Pytest
 
-##  Технологический стек
+## Tech Stack
 - Python 3.10
-- Playwright 1.55.0
-- Pytest 8.4.2
-- Allure Framework
+- Pytest
+- Playwright
+- Allure Reports
 - Docker
 
-##  Структура проекта
-effective-mobile-tests/
-├── pages/ # Page Object модели
-├── tests/ # Тестовые сценарии
-├── conftest.py # Фикстуры pytest
-├── pytest.ini # Конфигурация pytest
-├── requirements.txt # Зависимости
-├── Dockerfile # Docker конфигурация
-└── README.md # Документация
+## Project Structure
+sauce-demo-tests/
+├── pages/ # Page Object models
+│ └── login_page.py
+├── tests/ # Test cases
+│ └── test_login.py
+├── conftest.py # Pytest fixtures
+├── requirements.txt # Dependencies
+├── Dockerfile # Docker configuration
+└── README.md
 
-## Тестовое покрытие
+## Local Setup
 
-✅ Навигация через логотип → /#main
+1. **Clone repository**
+```bash
+git clone <repository-url>
+cd sauce-demo-tests
 
-✅ Раздел "О нас" → /#about
+python -m venv .venv
+source .venv/bin/activate  # Linux/Mac
+# OR
+.venv\Scripts\activate     # Windows
 
-✅ Раздел "Услуги" → /#moreinfo
+pip install -r requirements.txt
+playwright install
 
-✅ Раздел "Проекты" → /#cases
+# Run all tests
+pytest
 
-✅ Раздел "Отзывы" → /#Reviews
+# Run with visible browser
+pytest --headed
 
-✅ Раздел "Контакты" → /#contacts
+# Run with Allure reports
+pytest --alluredir=allure-results
+allure serve allure-results
 
-## Быстрый старт
+# Run specific test
+pytest tests/test_login.py::TestLogin::test_successful_login_standard_user -v
 
-## Локальная установка
+# Build image
+docker build -t sauce-demo-tests .
 
-    # Установка зависимостей
-    pip install -r requirements.txt
-    
-    # Установка браузеров Playwright  
-    playwright install chromium
-    
-    # Запуск тестов
-    pytest --alluredir=allure-results
-    
-    # Просмотр отчета
-    allure serve allure-results
+# Run tests in container
+docker run --rm sauce-demo-tests
 
-## Запуск в Docker
-    
-    # Сборка образа
-    docker build -t effective-mobile-tests .
-    
-    # Запуск тестов
-    docker run -v $(pwd)/allure-results:/app/allure-results effective-mobile-tests
-    
-    # Просмотр отчета после выполнения
-    allure serve allure-results
-
-## Маркеры тестов
-
-    # Все тесты
-    pytest
-    
-    # Только регрессионные тесты
-    pytest -m regression
-    
-    # Тесты с видимым браузером
-    pytest --headed
-
-## Генерация отчетов
-Отчеты Allure содержат:
-Детальные шаги выполнения
-Время выполнения
-Статусы тестов
+# Run with volume for reports
+docker run --rm -v $(pwd)/allure-results:/app/allure-results sauce-demo-tests

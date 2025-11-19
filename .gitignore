@@ -1,16 +1,22 @@
-# Virtual Environment
-.venv/
-venv/
-
 # Python
 __pycache__/
-__pycache__
 *.pyc
-
-# Testing
-.pytest_cache/
-allure-results/
+.venv/
+venv/
 
 # IDE
 .vscode/
 .idea/
+
+# OS
+.DS_Store
+
+# Testing
+.pytest_cache/
+allure-results/
+htmlcov/
+.coverage
+
+# Playwright
+playwright-report/
+test-results/

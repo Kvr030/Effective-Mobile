@@ -1,26 +1,29 @@
 FROM python:3.10-slim
 
-# Устанавливаем системные зависимости для Playwright
+WORKDIR /app
+
+# Устанавливаем зависимости системы для Playwright
 RUN apt-get update && apt-get install -y \
     wget \
     gnupg \
+    && wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add - \
+    && echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list \
+    && apt-get update \
+    && apt-get install -y google-chrome-stable \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
-
-# Копируем и устанавливаем Python зависимости
+# Копируем зависимости
 COPY requirements.txt .
+
+# Устанавливаем Python зависимости
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Устанавливаем браузеры Playwright
+# Устанавливаем браузеры для Playwright
 RUN playwright install chromium
 RUN playwright install-deps
 
-# Копируем исходный код
+# Копируем код проекта
 COPY . .
 
-# Создаем директорию для отчетов
-RUN mkdir -p allure-results
-
-# Запускаем тесты
-CMD ["pytest", "--alluredir=allure-results"]
+# Команда запуска тестов
+CMD ["pytest", "tests/", "-v", "--alluredir=allure-results"]

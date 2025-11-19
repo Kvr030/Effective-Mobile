@@ -1,7 +1,0 @@
-.git
-.gitignore
-__pycache__
-.pytest_cache
-allure-results
-.venv
-*.log
