@@ -4,9 +4,9 @@ from playwright.sync_api import Page, expect
 class LoginPage:
     def __init__(self, page: Page):
         self.page = page
-        self.username_input = page.locator("[data-test='username']")
-        self.password_input = page.locator("[data-test='password']")
-        self.login_button = page.locator("[data-test='login-button']")
+        self.username_input = page.get_by_placeholder("username")
+        self.password_input = page.get_by_placeholder("password")
+        self.login_button = page.get_by_role('button', name='Login')
         self.error_message = page.locator("[data-test='error']")
 
     def navigate(self):
